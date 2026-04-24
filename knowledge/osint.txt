@@ -1,0 +1,19 @@
+OSINT Tools Guide
+
+Username Tracker:
+Input:
+Username
+Output:
+Accounts linked to that username
+
+File Metadata Extractor:
+Input:
+Image / Document
+Output:
+EXIF, author, device details
+
+Social Profiler:
+Input:
+Name / email / username
+Output:
+Digital footprint summary

@@ -1,0 +1,13 @@
+Image Analyzer:
+Input: PNG/JPG image
+Detection: hidden pixel manipulation
+
+Audio Hidden Data Finder:
+Input: WAV file
+Hidden Type: LSB / echo hiding
+Output: extracted message
+
+LSB Decoder:
+Input: image file
+Parameter: bit depth = 1
+Output: hidden message text

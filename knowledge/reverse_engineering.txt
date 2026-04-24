@@ -1,0 +1,19 @@
+Reverse Engineering Tools Guide
+
+Binary Analyzer:
+Input:
+Binary file (.exe)
+Output:
+Architecture + behavior
+
+Decompile Executable:
+Input:
+EXE file
+Output:
+Readable code
+
+Extract Strings:
+Input:
+Binary file
+Output:
+Useful strings like passwords / URLs

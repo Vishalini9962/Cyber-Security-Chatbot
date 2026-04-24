@@ -1,0 +1,284 @@
+<!doctype html>
+<html>
+
+<head>
+  <title>Cyber Assistant</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    body {
+      background: #0b132b;
+      font-family: Arial;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .chat-container {
+      width: 650px;
+      height: 90vh;
+      background: #1c2541;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      text-align: center;
+      padding: 12px;
+      border-bottom: 1px solid #5bc0be;
+      color: #5bc0be;
+    }
+
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+      line-height: 1.6;
+    }
+
+    .user {
+      background: #5bc0be;
+      color: black;
+      margin-left: auto;
+    }
+
+    .bot {
+      background: white;
+      color: black;
+      margin-right: auto;
+    }
+
+    /* Markdown Styles */
+    .bot p {
+      margin: 5px 0;
+    }
+
+    .bot ul,
+    .bot ol {
+      padding-left: 20px;
+      margin: 5px 0;
+    }
+
+    .bot li {
+      margin-bottom: 4px;
+    }
+
+    .bot code {
+      background: #eee;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    .bot pre {
+      background: #2d3436;
+      color: #dfe6e9;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .bot blockquote {
+      border-left: 4px solid #5bc0be;
+      margin: 5px 0;
+      padding-left: 10px;
+      color: #636e72;
+    }
+
+    .bot table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+    }
+
+    .bot th,
+    .bot td {
+      border: 1px solid #dfe6e9;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .bot th {
+      background-color: #f1f2f6;
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      border-top: 1px solid #5bc0be;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      border-radius: 8px;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    .send-btn {
+      padding: 10px 15px;
+      background: #5bc0be;
+      border: none;
+      color: black;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .plus-btn {
+      background: #5bc0be;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="chat-container">
+    <div class="header">🛡 Cyber Resilience Assistant</div>
+
+    <div class="chat-box" id="chatBox">
+      <div class="message bot">
+        Hello! Ask me cybersecurity questions or paste/upload an image 📷
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <button class="plus-btn" onclick="triggerFile()">+</button>
+      <input type="file" id="fileInput" hidden accept="image/*" />
+      <textarea id="query" rows="1" placeholder="Type a message..."></textarea>
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // ----- Scroll Helper -----
+    function scrollToBottom() {
+      const chatBox = document.getElementById("chatBox");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // ----- Display Messages -----
+    function addMessage(text, who) {
+      const box = document.getElementById("chatBox");
+      const msg = document.createElement("div");
+      msg.className = "message " + who;
+
+      if (who === "bot") {
+        msg.innerHTML = marked.parse(text);
+      } else {
+        msg.innerHTML = text.replace(/\n/g, "<br>");
+      }
+
+      box.appendChild(msg);
+      scrollToBottom();
+    }
+
+    // ----- Send Text -----
+    async function sendMessage() {
+      let question = document.getElementById("query").value;
+      if (!question.trim()) return;
+
+      addMessage(question, "user");
+      document.getElementById("query").value = "";
+
+      addMessage("Thinking...", "bot");
+
+      const res = await fetch("http://localhost:8000/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: question }),
+      });
+
+      const data = await res.json();
+      const lastBotMessage = document.querySelectorAll(".bot");
+      const lastMsgDiv = lastBotMessage[lastBotMessage.length - 1];
+
+      const content = data?.choices?.[0]?.message?.content || "No response";
+      lastMsgDiv.innerHTML = marked.parse(content);
+      scrollToBottom();
+    }
+
+    // ===== IMAGE FEATURES =====
+
+    // ----- Plus Button Opens File -----
+    function triggerFile() {
+      document.getElementById("fileInput").click();
+    }
+
+    // ----- When Image Selected -----
+    document
+      .getElementById("fileInput")
+      .addEventListener("change", function () {
+        uploadImage(this.files[0]);
+      });
+
+    // ----- Paste Image Support -----
+    document.addEventListener("paste", (event) => {
+      const items = event.clipboardData.items;
+      for (let item of items) {
+        if (item.type.startsWith("image")) {
+          const file = item.getAsFile();
+          uploadImage(file);
+        }
+      }
+    });
+
+    // ----- Drag Drop -----
+    document.addEventListener("dragover", (e) => {
+      e.preventDefault();
+    });
+    document.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files.length) {
+        uploadImage(e.dataTransfer.files[0]);
+      }
+    });
+
+    // ----- Upload Image -----
+    async function uploadImage(file) {
+      addMessage("📷 Image Sent", "user");
+      addMessage("Analyzing image...", "bot");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("http://localhost:8000/ask-image", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      const lastBotMessage = document.querySelectorAll(".bot");
+      const lastMsgDiv = lastBotMessage[lastBotMessage.length - 1];
+
+      const content = data?.choices?.[0]?.message?.content || "No response";
+      lastMsgDiv.innerHTML = marked.parse(content);
+      scrollToBottom();
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+Cryptography Tools Guide
+
+Base64 / 32 / 16 Decoder:
+Input:
+Encoded text
+Example:
+SGVsbG8=
+Output:
+Hello
+
+Hash Identifier:
+Input:
+Hashed string
+Output:
+Algorithm + Info
+
+Caesar Cipher Brute:
+Input:
+Encrypted text
+Output:
+All 25 decoding combinations

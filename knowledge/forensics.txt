@@ -1,0 +1,19 @@
+Forensics Tools Guide
+
+PCAP Analyzer:
+Input:
+PCAP file
+Output:
+Network activity, suspicious traffic
+
+Hex Viewer:
+Input:
+Any file
+Output:
+Hexadecimal representation
+
+File Recovery:
+Input:
+Deleted / corrupted file
+Output:
+Recovered file data
